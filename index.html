@@ -34,6 +34,10 @@
   ║    7 or under, name/email/studio remembered per device       ║
   ║  • LCEs box removed                                          ║
   ╠══════════════════════════════════════════════════════════════╣
+  ║  Dec 16, 2026                                                ║
+  ║  • Studio bulletin board under the studio picker. Leaders    ║
+  ║    edit it on the form with the leader password (checked in  ║
+  ║    Code.gs). Data lives in a private sheet.                  ║
   ║  Dec 14, 2026                                                ║
   ║  • Removed the Weekly Amenity Count (counts ended Dec 7)     ║
   ║  • Added credit line under Submit                            ║
@@ -716,6 +720,43 @@
   }
   .studio-error.visible { display: block; }
 
+
+  /* STUDIO BULLETIN BOARD (Dec 2026) */
+  .board-card { background:#ffffff; border:1px solid #dadce0; border-left:5px solid #f0a500; border-radius:0; padding:16px 18px; margin:0 0 10px; }
+  .board-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .board-title { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; letter-spacing:0.08em; text-transform:uppercase; color:#202124; }
+  .board-list { margin:0 0 4px; padding-left:20px; font-size:15px; line-height:1.6; color:#202124; }
+  .board-list li { margin:2px 0; }
+  .board-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .board-link { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:1.5px solid #1557b0; border-radius:6px; color:#1557b0; text-decoration:none; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; }
+  .board-meta { font-size:11px; color:#80868b; margin-top:10px; }
+  .admin-btn { position:absolute; right:16px; top:10px; background:transparent; border:1px solid rgba(255,255,255,0.35); border-radius:6px; padding:4px 12px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.6); cursor:pointer; transition:all 0.15s; }
+  .admin-btn:hover, .admin-btn:focus-visible { background:#ffffff; color:#1557b0; border-color:#ffffff; }
+  @media (max-width: 600px) { .admin-btn { right:12px; top:9px; padding:3px 9px; font-size:11px; } }
+  #boardWrap { margin-bottom:14px; }
+  .board-modal .modal-box { text-align:left; padding:28px 24px; max-width:480px; max-height:90vh; overflow:auto; }
+  .board-modal label { display:block; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#5f6368; margin:14px 0 6px; }
+  .board-modal input, .board-modal textarea { width:100%; box-sizing:border-box; border:1px solid #dadce0; border-radius:6px; padding:10px 12px; font-size:15px; font-family:inherit; }
+  .board-modal textarea { min-height:110px; resize:vertical; }
+  .board-modal input::placeholder, .board-modal textarea::placeholder { color:#9aa0a6; -webkit-text-fill-color:#9aa0a6 !important; }
+  .board-link-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:6px; margin-bottom:6px; }
+  .board-actions { display:flex; gap:8px; margin-top:20px; flex-wrap:wrap; }
+  .board-actions button { flex:1; min-width:110px; padding:12px; border-radius:6px; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; }
+  .board-btn-main { background:#1557b0; color:#fff; border:none; }
+  .board-btn-alt { background:#fff; color:#1557b0; border:1.5px solid #1557b0; }
+  .board-btn-ghost { background:#fff; color:#5f6368; border:1px solid #dadce0; }
+  .board-msg { font-size:13px; margin-top:10px; min-height:18px; }
+  .board-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:#f8f9fa; border:1px solid #dadce0; border-radius:8px; margin-top:4px; }
+  .board-toggle-text { font-size:14px; color:#202124; line-height:1.35; }
+  .board-toggle-text small { display:block; font-size:12px; color:#5f6368; }
+  .switch { position:relative; width:46px; height:26px; flex:none; }
+  .switch input { opacity:0; width:0; height:0; position:absolute; }
+  .switch .slider { position:absolute; inset:0; background:#bdc1c6; border-radius:26px; transition:0.2s; cursor:pointer; }
+  .switch .slider:before { content:''; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:0.2s; }
+  .switch input:checked + .slider { background:#188038; }
+  .switch input:checked + .slider:before { transform:translateX(20px); }
+  .switch input:focus-visible + .slider { box-shadow:0 0 0 3px rgba(21,87,176,0.35); }
+  .board-msg.err { color:#c5221f; } .board-msg.ok { color:#188038; }
 </style>
 </head>
 <body>
@@ -749,7 +790,8 @@
 <form class="form-wrap" id="shiftForm" novalidate>
 
   <!-- STUDIO SELECTOR -->
-  <div class="studio-selector-wrap">
+  <div class="studio-selector-wrap" style="position:relative;">
+    <button type="button" class="admin-btn" id="adminBtn" onclick="openBoardEditor()" title="HCCM login: edit the studio board">HCCM Login</button>
     <label for="studio_select">Select Your Studio <span class="req" style="color:rgba(255,255,255,0.7);">*</span></label>
     <select id="studio_select" name="studio" required onchange="onStudioChange(this.value)">
       <option value="">— Select studio —</option>
@@ -764,6 +806,17 @@
       <option value="Greenpoint">Greenpoint</option>
     </select>
     <div class="studio-error" id="studioError">⚠️ Please select your studio before submitting.</div>
+  </div>
+
+
+  <!-- STUDIO BULLETIN BOARD (Dec 2026): edited by leaders with the leader password -->
+  <div id="boardWrap" style="display:none;">
+    <div class="board-card" id="boardCard" style="display:none;">
+      <div class="board-head"><span aria-hidden="true">📌</span><span class="board-title" id="boardTitle">Studio board</span></div>
+      <ul class="board-list" id="boardList"></ul>
+      <div class="board-links" id="boardLinks"></div>
+      <div class="board-meta" id="boardMeta"></div>
+    </div>
   </div>
 
   <!-- QUICK LINKS -->
@@ -1113,6 +1166,45 @@
   Built by Market Trainer Juan Zapata &amp; HCCM Kate Martino
 </footer>
 
+<!-- BULLETIN BOARD EDITOR (leaders only) -->
+<div class="modal-overlay board-modal" id="boardModal">
+  <div class="modal-box">
+    <div class="modal-title" style="font-size:22px;" id="boardModalTitle">Edit studio board</div>
+    <div id="boardStepPw">
+      <p class="modal-msg" style="margin-bottom:0;">Enter the leader password to update this studio's board.</p>
+      <label for="boardPw">Leader password</label>
+      <input type="password" id="boardPw" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockBoard();}"/>
+      <div class="board-msg" id="boardPwMsg"></div>
+      <div class="board-actions">
+        <button type="button" class="board-btn-main" onclick="unlockBoard()">Unlock</button>
+        <button type="button" class="board-btn-ghost" onclick="closeBoardEditor()">Cancel</button>
+      </div>
+    </div>
+    <div id="boardStepEdit" style="display:none;">
+      <div class="board-toggle">
+        <div class="board-toggle-text"><strong id="boardToggleLabel">Board is ON</strong><small id="boardToggleHint">Core Crew see it on the wrap-up.</small></div>
+        <label class="switch" style="margin:0;" aria-label="Show board on the wrap-up"><input type="checkbox" id="boardEnabled" checked onchange="updateBoardToggle()"/><span class="slider"></span></label>
+      </div>
+      <label for="boardWho">Your name</label>
+      <input type="text" id="boardWho" placeholder="Your name"/>
+      <label for="boardAnn">Announcements (one per line)</label>
+      <textarea id="boardAnn" placeholder="Holiday display up by Fri 12/19&#10;Questions while I'm out: text Alicia or Kaitlyn"></textarea>
+      <label>Links (optional)</label>
+      <div class="board-link-row"><input type="text" class="board-lt" placeholder="Button text" maxlength="60"/><input type="url" class="board-lu" placeholder="Paste link"/></div>
+      <div class="board-link-row"><input type="text" class="board-lt" placeholder="Button text" maxlength="60"/><input type="url" class="board-lu" placeholder="Paste link"/></div>
+      <div class="board-link-row"><input type="text" class="board-lt" placeholder="Button text" maxlength="60"/><input type="url" class="board-lu" placeholder="Paste link"/></div>
+      <label for="boardUntil">Show until (optional)</label>
+      <input type="date" id="boardUntil"/>
+      <div class="board-msg" id="boardEditMsg"></div>
+      <div class="board-actions">
+        <button type="button" class="board-btn-main" id="boardSaveBtn" onclick="saveBoard(false)">Save board</button>
+        <button type="button" class="board-btn-alt" onclick="saveBoard(true)">Clear board</button>
+        <button type="button" class="board-btn-ghost" onclick="closeBoardEditor()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- CONFIRM MODAL -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal-box">
@@ -1212,7 +1304,148 @@
     }
   }
 
+
+  // ── Studio bulletin board (Dec 2026) ──
+  // Everyone sees the board for their studio. Leaders edit it with the leader password,
+  // which is checked by Code.gs (never stored in this page).
+  let boardPassword = '';
+  let boardStudio = '';
+  function renderBoard(b) {
+    const card = document.getElementById('boardCard');
+    if (!b || !b.active) { card.style.display = 'none'; return; }
+    document.getElementById('boardTitle').textContent = (b.studioName || b.studio || 'Studio') + ' board';
+    const list = document.getElementById('boardList');
+    list.innerHTML = '';
+    (b.announcements || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; list.appendChild(li); });
+    list.style.display = list.children.length ? 'block' : 'none';
+    const links = document.getElementById('boardLinks');
+    links.innerHTML = '';
+    (b.links || []).forEach(l => {
+      if (!/^https?:\/\//i.test(l.url)) return;
+      const a = document.createElement('a');
+      a.className = 'board-link'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '🔗 ' + l.text;
+      links.appendChild(a);
+    });
+    links.style.display = links.children.length ? 'flex' : 'none';
+    document.getElementById('boardMeta').textContent = b.updatedBy ? ('Posted by ' + b.updatedBy + (b.updatedAt ? ' · ' + b.updatedAt : '')) : '';
+    card.style.display = 'block';
+  }
+  function loadBoard(studio) {
+    const wrap = document.getElementById('boardWrap');
+    if (!studio) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    document.getElementById('boardCard').style.display = 'none';
+    fetch(GOOGLE_SCRIPT_URL + '?action=board&studio=' + encodeURIComponent(studio))
+      .then(r => r.json())
+      .then(b => { if (document.getElementById('studio_select').value === studio) renderBoard(b); })
+      .catch(() => {});
+  }
+  function boardPost(body) {
+    return fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
+  }
+  function openBoardEditor() {
+    const studio = document.getElementById('studio_select').value;
+    if (!studio) {
+      const err = document.getElementById('studioError');
+      document.getElementById('studio_select').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      err.textContent = '⚠️ Pick the studio first, then tap HCCM Login to edit its board.';
+      err.classList.add('visible');
+      setTimeout(() => err.classList.remove('visible'), 3500);
+      return;
+    }
+    boardStudio = studio;
+    document.getElementById('boardModalTitle').textContent = 'Edit ' + studio + ' board';
+    document.getElementById('boardPwMsg').textContent = '';
+    document.getElementById('boardEditMsg').textContent = '';
+    document.getElementById('boardStepPw').style.display = 'block';
+    document.getElementById('boardStepEdit').style.display = 'none';
+    document.getElementById('boardModal').classList.add('visible');
+    if (boardPassword) { unlockBoard(); } else { setTimeout(() => document.getElementById('boardPw').focus(), 50); }
+  }
+  function closeBoardEditor() {
+    document.getElementById('boardModal').classList.remove('visible');
+    document.getElementById('boardPw').value = '';
+  }
+  function updateBoardToggle() {
+    const on = document.getElementById('boardEnabled').checked;
+    document.getElementById('boardToggleLabel').textContent = on ? 'Board is ON' : 'Board is OFF';
+    document.getElementById('boardToggleHint').textContent = on ? 'Core Crew see it on the wrap-up.' : 'Hidden from Core Crew. Your posts are kept for later.';
+  }
+  function fillBoardEditor(b) {
+    document.getElementById('boardEnabled').checked = b.enabled !== false;
+    updateBoardToggle();
+    document.getElementById('boardAnn').value = (b.announcements || []).join('\n');
+    const lt = document.querySelectorAll('.board-lt'), lu = document.querySelectorAll('.board-lu');
+    for (let i = 0; i < 3; i++) { const l = (b.links || [])[i] || {}; lt[i].value = l.text || ''; lu[i].value = l.url || ''; }
+    document.getElementById('boardUntil').value = b.until || '';
+    const who = document.getElementById('boardWho');
+    if (!who.value) who.value = (document.querySelector('input[name="name"]').value || '').trim();
+  }
+  function unlockBoard() {
+    const pw = boardPassword || document.getElementById('boardPw').value;
+    const msg = document.getElementById('boardPwMsg');
+    if (!pw) { msg.className = 'board-msg err'; msg.textContent = 'Enter the leader password.'; return; }
+    msg.className = 'board-msg'; msg.textContent = 'Checking…';
+    boardPost({ action: 'checkBoard', studio: boardStudio, password: pw })
+      .then(res => {
+        if (!res.ok) {
+          boardPassword = '';
+          document.getElementById('boardStepPw').style.display = 'block';
+          document.getElementById('boardStepEdit').style.display = 'none';
+          msg.className = 'board-msg err';
+          msg.textContent = res.error === 'wrong_password' ? 'That password didn\'t work. Try again.' : 'Couldn\'t open the board. Try again.';
+          return;
+        }
+        boardPassword = pw;
+        msg.textContent = '';
+        fillBoardEditor(res.board || {});
+        document.getElementById('boardStepPw').style.display = 'none';
+        document.getElementById('boardStepEdit').style.display = 'block';
+      })
+      .catch(() => { msg.className = 'board-msg err'; msg.textContent = 'Couldn\'t connect. Check your internet and try again.'; });
+  }
+  function saveBoard(clearAll) {
+    const msg = document.getElementById('boardEditMsg');
+    const who = document.getElementById('boardWho').value.trim();
+    if (!who) { msg.className = 'board-msg err'; msg.textContent = 'Add your name so the team knows who posted.'; document.getElementById('boardWho').focus(); return; }
+    if (clearAll && !confirmClearBoard()) return;
+    const lt = document.querySelectorAll('.board-lt'), lu = document.querySelectorAll('.board-lu');
+    const links = [];
+    for (let i = 0; i < 3; i++) {
+      const url = lu[i].value.trim();
+      if (url && !/^(https?:\/\/)?[^\s]+\.[^\s]+$/i.test(url)) { msg.className = 'board-msg err'; msg.textContent = 'Link ' + (i + 1) + ' doesn\'t look like a web link.'; lu[i].focus(); return; }
+      links.push({ text: lt[i].value.trim(), url: url });
+    }
+    const body = clearAll
+      ? { action: 'saveBoard', studio: boardStudio, password: boardPassword, name: who, announcements: '', links: [], until: '', enabled: true }
+      : { action: 'saveBoard', studio: boardStudio, password: boardPassword, name: who,
+          announcements: document.getElementById('boardAnn').value, links: links, until: document.getElementById('boardUntil').value,
+          enabled: document.getElementById('boardEnabled').checked };
+    msg.className = 'board-msg'; msg.textContent = 'Saving…';
+    boardPost(body)
+      .then(res => {
+        if (!res.ok) { msg.className = 'board-msg err'; msg.textContent = res.error === 'wrong_password' ? 'Password changed. Close and unlock again.' : 'Couldn\'t save. Try again.'; return; }
+        fillBoardEditor(res.board || {});
+        if (document.getElementById('studio_select').value === boardStudio) renderBoard(res.board);
+        msg.className = 'board-msg ok';
+        msg.textContent = clearAll ? 'Board cleared.' : (res.board && res.board.enabled === false ? 'Saved. The board is OFF, so Core Crew won\'t see it.' : (res.board && res.board.expired ? 'Saved, but the "show until" date has passed, so it\'s hidden.' : 'Saved. It\'s live on the wrap-up now.'));
+      })
+      .catch(() => { msg.className = 'board-msg err'; msg.textContent = 'Couldn\'t connect. Check your internet and try again.'; });
+  }
+  let boardClearArmed = false;
+  function confirmClearBoard() {
+    const msg = document.getElementById('boardEditMsg');
+    if (boardClearArmed) { boardClearArmed = false; return true; }
+    boardClearArmed = true;
+    msg.className = 'board-msg err';
+    msg.textContent = 'Tap Clear board again to remove everything from this board.';
+    setTimeout(() => { boardClearArmed = false; }, 5000);
+    return false;
+  }
+
   function onStudioChange(studio) {
+    loadBoard(studio);
     // Shift Buddy — LIC only. Hidden for now (Nov 2026): set SHOW_SHIFT_BUDDY to true to bring it back
     const SHOW_SHIFT_BUDDY = false;
     const showBuddy = SHOW_SHIFT_BUDDY && studio === 'LIC';
@@ -1621,6 +1854,7 @@
     // Validate studio
     const studio = document.getElementById('studio_select').value;
     if (!studio) {
+      document.getElementById('studioError').textContent = '⚠️ Please select your studio before submitting.';
       document.getElementById('studioError').classList.add('visible');
       document.getElementById('studio_select').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
