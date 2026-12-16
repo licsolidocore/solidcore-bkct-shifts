@@ -35,8 +35,7 @@
   ║  • LCEs box removed                                          ║
   ╠══════════════════════════════════════════════════════════════╣
   ║  Dec 16, 2026                                                ║
-  ║  • Handoff from last shift moved to the top, with an optional║
-  ║    "Got it" check saved as Read Handoff in the report.      ║
+  ║  • Handoff from last shift moved to the top of the form.     ║
   ║  • Studio bulletin board under the studio picker. Leaders    ║
   ║    edit it on the form with the leader password (checked in  ║
   ║    Code.gs). Data lives in a private sheet.                  ║
@@ -765,11 +764,7 @@
   .handoff-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:8px; }
   .handoff-title { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:15px; letter-spacing:0.08em; text-transform:uppercase; color:#1557b0; }
   .handoff-meta { font-size:12px; color:#5f6368; }
-  .handoff-text { font-size:15px; line-height:1.55; color:#202124; margin:0 0 12px; white-space:pre-wrap; }
-  .handoff-ack { display:inline-flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; border:1.5px solid #1557b0; border-radius:6px; cursor:pointer; font-family:'Barlow Condensed',sans-serif !important; font-weight:800; font-size:12px !important; letter-spacing:0.08em !important; text-transform:uppercase; color:#1557b0 !important; background:#fff; }
-  .handoff-ack input { width:18px; height:18px; margin:0; accent-color:#188038; }
-  .handoff-card.read { border-left-color:#188038; background:#f6fbf7; }
-  .handoff-card.read .handoff-ack { border-color:#188038; color:#188038 !important; background:#e6f4ea; }
+  .handoff-text { font-size:15px; line-height:1.55; color:#202124; margin:0; white-space:pre-wrap; }
 </style>
 </head>
 <body>
@@ -840,7 +835,6 @@
       <span id="prevCcMeta" class="handoff-meta"></span>
     </div>
     <p id="prevCcText" class="handoff-text"></p>
-    <label class="handoff-ack"><input type="checkbox" id="handoffRead" name="handoff_read" value="Yes" onchange="document.getElementById('prevCcBanner').classList.toggle('read', this.checked)"/> <span>Got it, I read the handoff</span></label>
   </div>
 
   <!-- QUICK LINKS -->
@@ -1561,8 +1555,6 @@
     banner.style.display = 'none';
     metaEl.textContent = '';
     textEl.textContent = '';
-    document.getElementById('handoffRead').checked = false;
-    banner.classList.remove('read');
 
     if (!studio) return;
 
@@ -1951,9 +1943,6 @@
     payload.energy_level = document.getElementById('energy_level').value || '';
     payload.studio = studio;
     payload.shift_time = document.getElementById('shift_time_combined').value || '';
-    // Handoff: Yes / No when a last-shift note was shown, blank when there wasn't one
-    const handoffShown = document.getElementById('prevCcBanner').style.display !== 'none';
-    payload.handoff_read = handoffShown ? (document.getElementById('handoffRead').checked ? 'Yes' : 'No') : '';
 
     const axleItems = [...document.querySelectorAll('input[name^="axle_"]:checked')].map(c => c.value);
     const axleLabels = { voicemails_cleared: 'Voicemails Cleared', clients_called_back: 'Clients Called Back', non_sales_texts: 'Non-Sales Texts Addressed', first_class_bucket: 'First Class Bucket Cleared' };
